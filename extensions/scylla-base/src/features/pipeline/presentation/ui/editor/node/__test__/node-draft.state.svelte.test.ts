@@ -55,6 +55,18 @@ describe('createNodeDraft', () => {
     });
   });
 
+  it('keeps the image of the node through each edit, also when its kind changes', () => {
+    withDraft({ ...scriptNode, image: 'node:24' }, (draft, onChange) => {
+      draft.workingDir = 'web';
+      expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ image: 'node:24' }));
+
+      draft.mode = 'exec';
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ kind: 'exec', image: 'node:24' }),
+      );
+    });
+  });
+
   it('applies an edit that leaves the node unable to run too, and says why', () => {
     withDraft(scriptNode, (draft, onChange) => {
       draft.mode = 'exec';
@@ -88,6 +100,21 @@ describe('createNodeDraft', () => {
             args: ['build'],
             env: [{ key: 'MODE', kind: 'literal', value: 'release' }],
           }),
+        );
+      },
+    );
+  });
+
+  it('keeps an empty argument that came with the node, and drops an added row left empty', () => {
+    withDraft(
+      { id: 'commit', deps: [], kind: 'exec', command: 'git', args: ['-m', ''], env: [] },
+      (draft, onChange) => {
+        draft.addArg();
+        expect(draft.args).toEqual(['-m', '', '']);
+
+        draft.workingDir = 'web';
+        expect(onChange).toHaveBeenLastCalledWith(
+          expect.objectContaining({ workingDir: 'web', args: ['-m', ''] }),
         );
       },
     );

@@ -10,7 +10,11 @@ import type {
 import type { PipelineLayout } from '@base/features/pipeline/domain/structs/pipeline-layout.struct.ts';
 import { createBlueprint } from '../blueprint.state.svelte.ts';
 import { START_NODE_ID, flowToNodes } from '@base/features/pipeline/presentation/mappers/blueprint-flow.mapper.ts';
-import { createPipelineDocument } from '@base/features/pipeline/presentation/ui/editor/pipeline-document.state.svelte.ts';
+import { toDocument } from '@base/features/pipeline/presentation/mappers/pipeline-document.mapper.ts';
+import {
+  createPipelineDocument,
+  type PipelineDocument,
+} from '@base/features/pipeline/presentation/ui/editor/pipeline-document.state.svelte.ts';
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('@scylla/ui/utils', async importOriginal => ({
@@ -525,9 +529,12 @@ const SCRIPT = JSON.stringify({
 });
 
 /** The blueprint wired to the editor's document, as `PipelineEditor` wires them. */
-const withEditor = (run: (state: ReturnType<typeof createBlueprint>) => void) => {
+const withEditor = (
+  run: (state: ReturnType<typeof createBlueprint>, doc: PipelineDocument) => void,
+  script = SCRIPT,
+) => {
   const cleanup = $effect.root(() => {
-    const doc = createPipelineDocument({ projectId: () => 'p', initialScript: () => SCRIPT });
+    const doc = createPipelineDocument({ projectId: () => 'p', initialScript: () => script });
     flushSync();
     const state = createBlueprint({
       nodes: () => doc.nodes,
@@ -535,7 +542,7 @@ const withEditor = (run: (state: ReturnType<typeof createBlueprint>) => void) =>
       onNodesChange: nodes => doc.setNodes(nodes),
     });
     flushSync();
-    run(state);
+    run(state, doc);
   });
   cleanup();
 };
@@ -561,6 +568,46 @@ describe('the blueprint over the document', () => {
       flushSync();
 
       expect(state.flowNodes.find(flowNode => flowNode.id === 'lint')?.position).toEqual({ x: 640, y: 480 });
+    });
+  });
+
+  it('keeps the image of each node through the edits of the graph and their undo', () => {
+    const nodes: PipelineNodeEntity[] = [
+      { ...execNode('build'), image: 'rust:1.97' },
+      { ...execNode('test', ['build:error']), image: 'node:24' },
+    ];
+    const images = (doc: PipelineDocument) =>
+      doc.nodes.map(node => [node.id, 'image' in node ? node.image : undefined]);
+
+    withEditor((state, doc) => {
+      state.addNode('lint', definition);
+      state.renameNode('build', 'compile');
+      state.setErrorOutput('compile', false);
+      flushSync();
+      (toast.mock.lastCall?.[1] as { action: { onClick: () => void } }).action.onClick();
+      state.arrange();
+      flushSync();
+
+      expect(images(doc)).toEqual([['compile', 'rust:1.97'], ['test', 'node:24'], ['lint', undefined]]);
+      expect(doc.nodes[1].deps).toEqual([{ node: 'compile', port: 'error' }]);
+    }, toDocument({ name: 'nightly', projectId: 'p', nodes }));
+  });
+
+  it('builds the draft of the inspected node again when the text changes the node, and only then', () => {
+    withEditor((state, doc) => {
+      state.inspect('build');
+      const revision = state.revision;
+
+      state.updateNode('build', { kind: 'script', shell: 'sh', script: 'make all', env: [] });
+      flushSync();
+      doc.setName('weekly');
+      flushSync();
+      expect(state.revision).toBe(revision);
+
+      doc.setScript(doc.script.replace('"kind"', '"image": "node:24", "kind"'));
+      flushSync();
+      expect(state.inspected?.data.node).toMatchObject({ image: 'node:24' });
+      expect(state.revision).toBe(revision + 1);
     });
   });
 });

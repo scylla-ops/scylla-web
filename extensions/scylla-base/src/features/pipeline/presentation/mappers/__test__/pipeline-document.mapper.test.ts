@@ -225,6 +225,25 @@ describe('withNodes', () => {
     expect(nodesOf(document)).toEqual(nodes);
   });
 
+  it('round-trips the image of the container of a node, and writes no key with no image', () => {
+    const nodes: PipelineNodeEntity[] = [
+      { id: 'a', deps: [], env: [], image: 'node:24', kind: 'exec', command: 'npm', args: ['ci'] },
+      { id: 'b', deps: [], env: [], image: 'rust:1.97', kind: 'script', script: 'x', shell: 'sh' },
+      { id: 'c', deps: [], env: [], kind: 'script', script: 'x', shell: 'sh' },
+    ];
+
+    const document = parseScript(withNodes(null, nodes, 'p')).document;
+
+    expect(document).toMatchObject({ nodes: [{ image: 'node:24' }, { image: 'rust:1.97' }, {}] });
+    expect(nodesOf(document)).toEqual(nodes);
+    expect((document?.nodes as object[])[2]).not.toHaveProperty('image');
+  });
+
+  it.each([7, null, ''])('reads the image %j as none', image => {
+    const [node] = nodesOf(documentOf({ nodes: [{ id: 'a', command: 'x', image }] }));
+    expect(node).not.toHaveProperty('image');
+  });
+
   it('writes no timeout as null and no retry as 0, and reads them back as none', () => {
     const nodes: PipelineNodeEntity[] = [
       { id: 's', deps: [], env: [], kind: 'script', script: 'echo hi', shell: 'sh' },

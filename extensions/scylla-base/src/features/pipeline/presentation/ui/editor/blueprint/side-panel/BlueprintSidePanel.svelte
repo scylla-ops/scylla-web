@@ -108,7 +108,7 @@
     <!-- A new mode of the panel fades in. -->
     <aside class="flex h-full flex-col bg-card" in:enter>
       {#if mode === 'inspector' && node}
-        <!-- A new draft for each node, and when an "Undo" puts the node back. -->
+        <!-- A new draft for each node, and when an "Undo" or the text changes the node. -->
         {#key `${node.id}#${blueprint.revision}`}
           <NodeInspector
             {node}

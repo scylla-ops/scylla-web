@@ -596,7 +596,8 @@ the page.
   (the script tab), the graph is built again: a node that is still there keeps its position and
   its selection, and only a new one is laid out. The document must also read back what it
   writes (`nodesOf(withNodes(nodes))` equals `nodes`, with an empty `workingDir` read as none):
-  else each edit is taken for an outside change.
+  else each edit is taken for an outside change. An outside change of the inspected node bumps
+  `revision`: the inspector builds its draft again, and its next edit keeps the change.
 - **A palette entry is dragged with the pointer, not with HTML drag and drop.** The browser
   draws the pointer of an HTML drag (with a "+" or a globe on macOS) and cannot hide it or
   change the dragged picture on the way. `dragToCanvas` (`palette-drag.attachments.ts`)
@@ -667,6 +668,11 @@ the page.
   last value in range. The JSON document writes both keys (`timeoutSeconds: null` and
   `retries: 0` when there is none) and reads them back as none, so `nodesOf(withNodes(nodes))`
   still equals `nodes`. The gRPC mapper also reads 0 retries as none.
+- **Each field of a node goes through the document and the node draft.** A field that one of them
+  does not copy is lost at the first save, with no message. So a new field of `PipelineNodeEntity`
+  goes in `parseNode`, `serializeNode`, `definitionOf` and the `value` of the draft, also when no
+  view edits it. `image` is such a field: only the full document edits it, and the document has no
+  `image` key when the node has none.
 - `blueprint-flow.mapper.ts` is the single translation between the flow graph and
   `PipelineNodeEntity[]`. Both directions live there; do not inline conversion in a component.
   The position of a node comes from the saved layout, else from `blueprint-layout.presenter.ts`.

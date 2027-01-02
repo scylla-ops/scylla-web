@@ -32,6 +32,12 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 - In a form, after Enter in a field and a call that fails, the focus goes back to this field. Before,
   the keyboard had no place and the next typed characters were lost.
 - On a narrow phone (320 px), the slots of the card "Now" of a runner stay in the card.
+- The pipeline editor keeps the container image of each node. Before, a save in the editor removed
+  it, and the node then ran on the runner and not in its container. The full document in the tab
+  "Scripting" shows the image in the key `image`. An empty argument of a command also stays when
+  another field of the node changes.
+- After a change of a node in the tab "Scripting", the panel of this node in the tab "Blueprint" shows
+  the new values. Before, the next edit in the panel put the old values back.
 
 ## [0.8.7] - 2026-12-26
 

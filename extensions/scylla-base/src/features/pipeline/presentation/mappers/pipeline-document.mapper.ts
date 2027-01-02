@@ -160,6 +160,7 @@ const parseNode = (node: Record<string, unknown>): PipelineNodeEntity => {
     timeoutSeconds: parseCount(node.timeoutSeconds),
     // Serializing writes `0` for no retry: it reads back as none.
     retries: parseCount(node.retries) || undefined,
+    ...(typeof node.image === 'string' && node.image ? { image: node.image } : {}),
   };
 
   if (kind === 'script') {
@@ -201,6 +202,7 @@ const serializeNode = (node: PipelineNodeEntity): Record<string, unknown> => {
     env: serializeEnv(node.env),
     timeoutSeconds: node.timeoutSeconds ?? null,
     retries: node.retries ?? 0,
+    ...(node.image ? { image: node.image } : {}),
   };
 
   if (node.kind === 'script') {

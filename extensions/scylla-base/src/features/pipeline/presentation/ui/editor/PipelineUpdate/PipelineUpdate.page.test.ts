@@ -341,6 +341,48 @@ describe('PipelineUpdatePage', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
+  describe('a save of a pipeline whose nodes run in a container', () => {
+    const full = [
+      {
+        id: 'build',
+        deps: [],
+        workingDir: 'web',
+        env: [{ key: 'MODE', kind: 'literal', value: 'ci' }],
+        timeoutSeconds: 60,
+        retries: 2,
+        image: 'node:24',
+        kind: 'script',
+        shell: 'bash',
+        script: 'make',
+      },
+      { id: 'test', deps: [{ node: 'build' }], env: [], image: 'rust:1.97', kind: 'exec', command: 'cargo', args: ['test'] },
+    ];
+    const openFull = () => {
+      const edit = vi.fn((..._input: unknown[]) => new Promise(() => {}));
+      renderPage(() => Promise.resolve({ ...loaded, pipeline: { ...loaded.pipeline, nodes: full } }), edit);
+      return () => edit.mock.lastCall?.[1];
+    };
+
+    it('sends each node as it was after a rename of the pipeline', async () => {
+      const savedNodes = openFull();
+
+      await renameAndSave();
+
+      expect(savedNodes()).toEqual(full);
+    });
+
+    it('changes only the field that was edited in the Scripting tab', async () => {
+      const savedNodes = openFull();
+      await screen.findByDisplayValue('nightly');
+
+      await userEvent.click(screen.getByRole('tab', { name: 'Scripting' }));
+      await userEvent.type(await screen.findByDisplayValue('web'), '/app');
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+      expect(savedNodes()).toEqual([{ ...full[0], workingDir: 'web/app' }, full[1]]);
+    });
+  });
+
   it('keeps the leave guard after a failed save, and tells the conflict in the words of the app', async () => {
     contextStore.setState({ project: { id: 'project-1', name: 'web' } });
     const { navigator } = recordLeaves();
