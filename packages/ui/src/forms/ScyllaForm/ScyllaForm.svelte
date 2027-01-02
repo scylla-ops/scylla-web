@@ -204,6 +204,7 @@
             <Input
               id={item.id}
               type={item.inputType}
+              inputmode={item.inputmode}
               autocomplete={item.autocomplete}
               readonly={item.readonly}
               disabled={isPending || item.disabled}

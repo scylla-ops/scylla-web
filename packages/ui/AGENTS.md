@@ -215,7 +215,8 @@ language. The checks are the app's, with translated messages:
 - `errors` (a prop) shows a message from the server under its field, e.g. a wrong current
   password.
 - An input item takes `autocomplete` (always set it: `username`, `email`, `current-password`,
-  `new-password`, `name`, …), `readonly`, and `description` (a hint under the field).
+  `new-password`, `name`, …), `inputmode` (`numeric` for a whole number, with `inputType: 'text'`:
+  the wheel changes the value of a `number` field), `readonly`, and `description` (a hint under the field).
 - `autofocus={false}` on a page with several forms: by default the first field takes the focus. With
   the id of an item, this field takes it at the mount, also from the page that leaves.
 - `labelEnd` on an item is a snippet at the end of the row of its label, for an action on the value

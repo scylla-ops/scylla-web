@@ -19,6 +19,13 @@ describe('ScyllaForm', () => {
     expect(screen.getByLabelText('Bio (optional)')).toBeInTheDocument();
   });
 
+  it('gives its input mode to a text field: a phone opens the keys of a number', () => {
+    const count = { ...items[0], type: FormItemType.Input, inputType: 'text', inputmode: 'numeric' } as const;
+    render(ScyllaForm, { items: [count], onSubmit: vi.fn(), buttonLabel: 'Save' });
+
+    expect(screen.getByLabelText('Username')).toHaveAttribute('inputmode', 'numeric');
+  });
+
   it('says before the fields that they are required, except the optional ones', () => {
     render(ScyllaForm, { items, onSubmit: vi.fn(), buttonLabel: 'Save' });
 
