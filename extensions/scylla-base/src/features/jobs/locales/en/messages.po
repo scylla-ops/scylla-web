@@ -191,11 +191,11 @@ msgstr "Details"
 msgid "Display settings"
 msgstr "Display settings"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:21
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:23
 msgid "Download"
 msgstr "Download"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:22
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:24
 msgid "Download the files of {node}"
 msgstr "Download the files of {node}"
 
@@ -477,19 +477,23 @@ msgstr "Node of the log"
 msgid "Nodes"
 msgstr "Nodes"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:16
+msgid "Not kept: the files of this job are too large"
+msgstr "Not kept: the files of this job are too large"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:14
 msgid "Not kept: the files of this job go above {limit}"
 msgstr "Not kept: the files of this job go above {limit}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:16
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:18
 msgid "Not kept: the log of the node gives the reason"
 msgstr "Not kept: the log of the node gives the reason"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:17
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:19
 msgid "Not kept: the node was stopped"
 msgstr "Not kept: the node was stopped"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:15
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:17
 msgid "Not kept: the server has no space left for files"
 msgstr "Not kept: the server has no space left for files"
 
@@ -772,7 +776,7 @@ msgstr "The colors of the tools. Off: plain text."
 msgid "The failure went to the error output: {nodes}."
 msgstr "The failure went to the error output: {nodes}."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:20
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:22
 msgid "The files of a job from a fork are not kept."
 msgstr "The files of a job from a fork are not kept."
 
@@ -784,7 +788,7 @@ msgstr "The job failed"
 msgid "The live log was interrupted. The lines above are still valid."
 msgstr "The live log was interrupted. The lines above are still valid."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:18
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:20
 msgid "The node did not run"
 msgstr "The node did not run"
 
@@ -804,7 +808,7 @@ msgstr "These runners are online but can't check out this job's code"
 msgid "These runners are online but can't send this job's files"
 msgstr "These runners are online but can't send this job's files"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:19
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:21
 msgid "This instance does not keep files. The instance admin can turn this on."
 msgstr "This instance does not keep files. The instance admin can turn this on."
 

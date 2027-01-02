@@ -12,6 +12,8 @@ export const jobFilesMessages = {
   expired: (day: string) => msg({ context: 'files', message: `Expired on ${day}` }),
   removedForSpace: (day: string) => msg`Deleted on ${day} to free space on the server`,
   tooLarge: (limit: string) => msg`Not kept: the files of this job go above ${limit}`,
+  // The instance keeps no file now, so the server does not tell the limit.
+  tooLargeNow: msg`Not kept: the files of this job are too large`,
   storageFull: msg`Not kept: the server has no space left for files`,
   notSent: msg`Not kept: the log of the node gives the reason`,
   stopped: msg`Not kept: the node was stopped`,

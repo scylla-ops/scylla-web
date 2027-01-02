@@ -13,6 +13,7 @@ const kept = (nodeId: string): NodeFiles => ({
   nodeId,
   outcome: 'kept',
   sizeBytes: 14_300_000,
+  expiresAt: '2027-02-01T12:00:00.000Z',
   missingPaths: [],
 });
 
@@ -35,7 +36,7 @@ let click: Mock;
 
 beforeEach(() => {
   cache = withQueryClient();
-  getFilesUrl = vi.fn().mockResolvedValue('https://api.test/artifacts/a-1?signature=ab');
+  getFilesUrl = vi.fn().mockResolvedValue('https://api.test/_artifacts/a-1?signature=ab');
   restoreRegistry = withRegistry({ jobs: { jobsRepository: { getFilesUrl } } });
   click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}) as Mock;
 });
@@ -74,7 +75,7 @@ describe('JobFiles', () => {
     expect(getFilesUrl).toHaveBeenCalledWith('job-1', 'test');
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
     expect((click.mock.contexts[0] as HTMLAnchorElement).href).toBe(
-      'https://api.test/artifacts/a-1?signature=ab',
+      'https://api.test/_artifacts/a-1?signature=ab',
     );
   });
 

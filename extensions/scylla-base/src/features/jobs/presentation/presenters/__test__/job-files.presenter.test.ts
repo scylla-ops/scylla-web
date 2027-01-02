@@ -15,10 +15,11 @@ interface Case {
   status?: JobStatus;
   run?: Partial<JobNodeExecution>;
   entry?: Partial<NodeFiles>;
+  limitBytes?: number;
 }
 
 /** The row of the node `build`, in a job of this status. */
-const rowOf = ({ status = 'completed', run, entry }: Case) => {
+const rowOf = ({ status = 'completed', run, entry, limitBytes = 1_000_000_000 }: Case) => {
   const job: JobEntity = {
     id: 'job-1',
     pipelineId: 'pipeline-1',
@@ -33,7 +34,7 @@ const rowOf = ({ status = 'completed', run, entry }: Case) => {
   const nodes: NodeFiles[] = entry
     ? [{ nodeId: 'build', outcome: 'kept', sizeBytes: 14_300_000, missingPaths: [], ...entry }]
     : [];
-  const [row] = jobFilesRows(job, { mode: 'on', limitBytes: 1_000_000_000, nodes });
+  const [row] = jobFilesRows(job, { mode: 'on', limitBytes, nodes });
   return row;
 };
 
@@ -75,7 +76,7 @@ describe('jobFilesRows', () => {
     const missingPaths = ['coverage/**', 'dist'];
     const missing = 'No file found for coverage/**, dist';
 
-    expect(rowOf({ entry: { missingPaths } })).toMatchObject({ size: '14.3 MB', missing });
+    expect(rowOf({ entry: { expiresAt: DAY, missingPaths } })).toMatchObject({ size: '14.3 MB', missing });
     expect(rowOf({ entry: { outcome: 'no-file', sizeBytes: 0, missingPaths } })).toEqual({
       node: 'build',
       text: 'No file to keep',
@@ -91,6 +92,18 @@ describe('jobFilesRows', () => {
   ])('tells the outcome %s, with no download', (outcome, text, refused) => {
     const row = rowOf({ run: {}, entry: { outcome, deletedAt: DAY } });
     expect(row).toEqual({ node: 'build', text, ...(refused && { refused }) });
+  });
+
+  it('offers no zip and tells no limit when the instance keeps no file now', () => {
+    expect(rowOf({ entry: {}, limitBytes: 0 })).toEqual({
+      node: 'build',
+      text: 'This instance does not keep files. The instance admin can turn this on.',
+    });
+    expect(rowOf({ entry: { outcome: 'too-large' }, limitBytes: 0 })).toEqual({
+      node: 'build',
+      text: 'Not kept: the files of this job are too large',
+      refused: true,
+    });
   });
 
   const WAITING = 'Ready when the node ends';

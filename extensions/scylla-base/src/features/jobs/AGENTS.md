@@ -379,7 +379,9 @@ paths. Its own crumb is `#` and the last 8 characters of the id (the rule of `sh
   the alerts and the log, for a person who can read the logs. Its rows come from the snapshot of the
   nodes (`keepsFiles`), so they are there from the first render and only their text changes. A node
   with nothing recorded, or with an outcome that this build does not know, gets its text from the
-  state of its run. `off` and `fork` are facts of the job when it ran: one sentence for the block.
+  state of its run. `off` and `fork` are facts of the job when it ran: one sentence for the block. An
+  instance that stopped to keep files still gives `on`, with a limit of 0 and no last day: the row of a
+  kept zip then has no download.
 - **A download asks for a link, then the browser takes the file** (`jobMutations.downloadFiles`). The
   server gives the name of the file. With `ARTIFACT_GONE` (a text in `error-reasons.ts`), the job is
   read again, and the row tells why the zip went.

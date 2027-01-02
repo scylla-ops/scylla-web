@@ -49,10 +49,18 @@ const unrecorded = (ended: boolean, run: JobNodeExecution | undefined): Facts =>
   }
 };
 
-/** `null`: the outcome does not tell what happened. */
-const recorded = (files: NodeFiles | undefined, limitBytes: number): Facts | null => {
+/**
+ * `null`: the outcome does not tell what happened. An instance that keeps no file now gives no limit,
+ * and no last day of a zip of a job that ended: it does not give the zip either.
+ */
+const recorded = (
+  files: NodeFiles | undefined,
+  limitBytes: number,
+  ended: boolean,
+): Facts | null => {
   switch (files?.outcome) {
     case 'kept':
+      if (ended && !files.expiresAt) return { text: t(messages.filesOff) };
       return {
         size: sizeOf(files.sizeBytes),
         ...(files.expiresAt && {
@@ -67,7 +75,7 @@ const recorded = (files: NodeFiles | undefined, limitBytes: number): Facts | nul
     case 'removed-for-space':
       return { text: t(messages.removedForSpace(formatDay(files.deletedAt))) };
     case 'too-large':
-      return refusal(messages.tooLarge(sizeOf(limitBytes)));
+      return refusal(limitBytes ? messages.tooLarge(sizeOf(limitBytes)) : messages.tooLargeNow);
     case 'storage-full':
       return refusal(messages.storageFull);
     default:
@@ -89,7 +97,7 @@ export const jobFilesRows = (job: JobEntity, files: JobFiles): JobFilesRow[] => 
       const showsMissing = entry?.outcome === 'kept' || entry?.outcome === 'no-file';
       return {
         node: id,
-        ...(recorded(entry, files.limitBytes) ?? unrecorded(ended, run)),
+        ...(recorded(entry, files.limitBytes, ended) ?? unrecorded(ended, run)),
         ...(showsMissing &&
           entry.missingPaths.length > 0 && {
             missing: t(messages.noMatch(entry.missingPaths.join(', '))),

@@ -191,11 +191,11 @@ msgstr "Détails"
 msgid "Display settings"
 msgstr "Paramètres d'affichage"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:21
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:23
 msgid "Download"
 msgstr "Télécharger"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:22
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:24
 msgid "Download the files of {node}"
 msgstr "Télécharger les fichiers de {node}"
 
@@ -477,19 +477,23 @@ msgstr "Nœud du journal"
 msgid "Nodes"
 msgstr "Nœuds"
 
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:16
+msgid "Not kept: the files of this job are too large"
+msgstr "Non gardés : les fichiers de ce job sont trop volumineux"
+
 #: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:14
 msgid "Not kept: the files of this job go above {limit}"
 msgstr "Non gardés : les fichiers de ce job dépassent {limit}"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:16
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:18
 msgid "Not kept: the log of the node gives the reason"
 msgstr "Non gardés : le journal du nœud donne la raison"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:17
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:19
 msgid "Not kept: the node was stopped"
 msgstr "Non gardés : le nœud a été arrêté"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:15
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:17
 msgid "Not kept: the server has no space left for files"
 msgstr "Non gardés : le serveur n'a plus de place pour les fichiers"
 
@@ -772,7 +776,7 @@ msgstr "Les couleurs des outils. Désactivé : texte brut."
 msgid "The failure went to the error output: {nodes}."
 msgstr "L'échec est allé vers la sortie d'erreur : {nodes}."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:20
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:22
 msgid "The files of a job from a fork are not kept."
 msgstr "Les fichiers d'un job venant d'un fork ne sont pas gardés."
 
@@ -784,7 +788,7 @@ msgstr "Le job a échoué"
 msgid "The live log was interrupted. The lines above are still valid."
 msgstr "Le suivi en direct a été interrompu. Les lignes ci-dessus restent valables."
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:18
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:20
 msgid "The node did not run"
 msgstr "Le nœud n'a pas tourné"
 
@@ -804,7 +808,7 @@ msgstr "Ces runners sont en ligne mais ne peuvent pas récupérer le code de ce 
 msgid "These runners are online but can't send this job's files"
 msgstr "Ces runners sont en ligne mais ne peuvent pas envoyer les fichiers de ce job"
 
-#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:19
+#: extensions/scylla-base/src/features/jobs/presentation/messages/job-files.messages.ts:21
 msgid "This instance does not keep files. The instance admin can turn this on."
 msgstr "Cette instance ne garde pas les fichiers. L'administrateur de l'instance peut activer cette option."
 
