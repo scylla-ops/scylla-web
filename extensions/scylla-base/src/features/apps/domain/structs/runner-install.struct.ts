@@ -73,13 +73,17 @@ const DOCKER_START = 'docker run -d --name scylla-runner --restart unless-stoppe
  */
 const IMAGE_DATA_DIR = '/var/lib/scylla-agent';
 
+/** The image runs one job at a time with no option. */
+const dockerCapacity = (capacity: number): string =>
+  capacity === 1 ? '' : ` -e SCYLLA_RUNNER_CAPACITY=${capacity}`;
+
 const dockerCommand = (
   base: string,
   code: string,
   image: string,
   { capacity, dockerContainers }: InstallOptions,
 ): string => {
-  const capacityOption = capacity === 1 ? '' : ` -e SCYLLA_RUNNER_CAPACITY=${capacity}`;
+  const capacityOption = dockerCapacity(capacity);
   if (!dockerContainers) {
     const join = `-e SCYLLA_URL=${addressInContainer(base)} -e SCYLLA_JOIN_CODE=${code}`;
     return `${DOCKER_START} ${join}${capacityOption} -v scylla-runner:${IMAGE_DATA_DIR} ${image}`;
@@ -152,9 +156,12 @@ export const updateCommand = (server: string, os: string): string | null =>
 export const uninstallCommand = (server: string, os: string): string | null =>
   scriptCommand(server, os, 'uninstall');
 
-/** Replaces the container of a runner. The volume keeps its key. */
-export const dockerUpdateCommand = (image: string): string =>
-  `docker rm -f scylla-runner\n${DOCKER_START} -v scylla-runner:${IMAGE_DATA_DIR} ${image}`;
+/**
+ * Replaces the container of a runner. The volume keeps its key. `capacity` is the number of the
+ * machine: another one replaces the number that the admins chose.
+ */
+export const dockerUpdateCommand = (image: string, capacity: number): string =>
+  `docker rm -f scylla-runner\n${DOCKER_START}${dockerCapacity(capacity)} -v scylla-runner:${IMAGE_DATA_DIR} ${image}`;
 
 export const DOCKER_UNINSTALL_COMMAND =
   'docker rm -f scylla-runner\ndocker volume rm scylla-runner';

@@ -25,6 +25,7 @@ An entry marked **Breaking** changes what a host repo or an extension imports
   the number of the machine.
 - After a change to a lower number, the card "Now" of a runner shows each job above the limit and
   tells when the runner takes its next job.
+- The command that updates a runner in Docker keeps the jobs at once of the machine.
 
 ## [0.8.7] - 2026-12-26
 

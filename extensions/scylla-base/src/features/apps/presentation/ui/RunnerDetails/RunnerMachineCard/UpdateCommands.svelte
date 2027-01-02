@@ -38,7 +38,7 @@
     {/if}
     {#if host.os === 'linux' && server}
       <CopyBox
-        value={dockerUpdateCommand(server.runnerImage)}
+        value={dockerUpdateCommand(server.runnerImage, host.capacity)}
         caption={t(messages.updateInDocker)}
         layout="lines"
         copyToast={t(addRunnerMessages.copied)}
