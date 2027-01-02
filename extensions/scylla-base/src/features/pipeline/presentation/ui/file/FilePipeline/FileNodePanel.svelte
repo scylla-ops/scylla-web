@@ -105,6 +105,17 @@
     </dl>
   {/if}
 
+  {#if details.artifacts.length}
+    <section class="flex flex-col gap-1.5">
+      {@render heading(t(nodeMessages.filesToKeep))}
+      <ul class="flex flex-col divide-y rounded-lg border font-mono text-xs">
+        {#each details.artifacts as path (path)}
+          <li class="px-3 py-2 break-all">{path}</li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
   <FileNodeConditions {details} />
 
   {#if node.kind === 'merge'}

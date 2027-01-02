@@ -41,6 +41,8 @@ export interface CaseDetail {
 export interface NodeDetails {
   code?: CodeDetail;
   rows: DetailRow[];
+  /** The paths of the files that the server keeps at the end of the node. */
+  artifacts: string[];
   env: EnvDetail[];
   cases: CaseDetail[];
   /** A switch that opens the port of each case that matches, not only the first one. */
@@ -107,6 +109,7 @@ const envOf = (node: PipelineNodeEntity): EnvDetail[] =>
 export const nodeDetails = (node: PipelineNodeEntity): NodeDetails => ({
   code: codeOf(node),
   rows: rowsOf(node),
+  artifacts: runsStep(node) ? (node.artifacts ?? []) : [],
   env: envOf(node),
   cases:
     node.kind === 'switch'

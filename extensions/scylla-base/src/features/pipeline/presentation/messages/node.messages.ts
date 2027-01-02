@@ -35,6 +35,7 @@ export const nodeMessages = {
   timeoutRange: msg`Enter a whole number from 1 to 604800.`,
   retries: msg`Retries`,
   timeout: msg`Timeout`,
+  filesToKeep: msg`Files to keep`,
   containerImage: msg`Container image`,
   noContainer: msg`None: the node runs on the runner`,
   retriesRange: msg`Enter a whole number from 0 to 10.`,
