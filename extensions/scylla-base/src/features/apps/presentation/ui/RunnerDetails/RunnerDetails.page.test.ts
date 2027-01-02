@@ -18,7 +18,9 @@ import { entersWith, leaves } from '@test/layout.ts';
 import { installTestNavigator } from '@test/navigator.ts';
 import RunnerDetails from './RunnerDetails.page.svelte';
 
-vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('svelte-sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}));
 
 const host = {
   version: '0.7.0',
@@ -160,6 +162,7 @@ const setUp = (
     disableApp: vi.fn().mockResolvedValue({ ...details, disabledAt: '2026-11-04T00:00:00.000Z' }),
     changeRunner: vi.fn().mockResolvedValue(undefined),
     setLabels: vi.fn().mockResolvedValue(details),
+    setCapacity: vi.fn().mockResolvedValue(details),
     setIcon: vi.fn().mockResolvedValue(details),
     renameKey: vi.fn().mockResolvedValue(key('k-active-01JBX9QF7T', 'gpu-box')),
     revokeKey: vi.fn().mockResolvedValue(undefined),
@@ -933,13 +936,187 @@ describe('RunnerDetails', () => {
     expect(menuItems()).not.toContain('Change the icon…');
   });
 
-  it('shows the number of jobs at once that the machine gives, with the option that changes it', async () => {
-    setUp(runner(), ALL, DEFAULT_KEYS, true, SETTINGS);
+  describe('the jobs at once', () => {
+    const ADMIN = [...ALL, Permission.SET_APP_CAPACITY];
+    const ID = '01JBX7AAAAAAAAAAAAAAAAK2M';
+    /** The admin chose 2, and the machine gives 4. */
+    const setHere = (patch: Record<string, unknown> = {}) =>
+      runner({ capacity: 2, host: { ...host, capacity: 4 }, ...patch });
 
-    const title = await screen.findByRole('heading', { name: 'Jobs at once' });
-    const card = title.closest<HTMLElement>('[data-slot="card"]')!;
-    expect(within(card).getByText('2')).toBeInTheDocument();
-    expect(within(card).getByText('--capacity <n>')).toBeInTheDocument();
+    const capacityCard = async () =>
+      within(
+        (await screen.findByRole('heading', { name: 'Jobs at once' })).closest<HTMLElement>(
+          '[data-slot="card"]',
+        )!,
+      );
+
+    const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
+      await user.click(await screen.findByRole('button', { name: 'Change the jobs at once' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Change the jobs at once' });
+      await focusSettled();
+      return { dialog, field: within(dialog).getByLabelText('Jobs at once') };
+    };
+
+    it('shows one number, with no way back, when the machine gives it', async () => {
+      setUp(runner(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+
+      const card = await capacityCard();
+      expect(card.getByText('2')).toBeInTheDocument();
+      expect(card.getByText('The machine gives this number.')).toBeInTheDocument();
+      expect(card.queryByRole('button', { name: /^Go back/ })).toBeNull();
+    });
+
+    it('goes back to the number of the machine in one click', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      const user = userEvent.setup();
+
+      const card = await capacityCard();
+      expect(card.getByText('2')).toBeInTheDocument();
+      expect(card.getByText('Set here. The machine gives 4.')).toBeInTheDocument();
+      apps.getApp.mockResolvedValue({ app: setHere({ capacity: 4 }), keys: DEFAULT_KEYS });
+      await user.click(card.getByRole('button', { name: 'Go back to 4' }));
+
+      await waitFor(() => expect(apps.setCapacity).toHaveBeenCalledWith(ID, 4));
+      expect(await card.findByText('The machine gives this number.')).toBeInTheDocument();
+      expect(card.queryByRole('button', { name: /^Go back/ })).toBeNull();
+      expect(toast.success).toHaveBeenCalledWith('Jobs at once: 4');
+    });
+
+    it('sends one call for two clicks on the way back', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      apps.setCapacity.mockReturnValue(new Promise(() => {}));
+      const user = userEvent.setup();
+
+      const back = (await capacityCard()).getByRole('button', { name: 'Go back to 4' });
+      await user.click(back);
+      await waitFor(() => expect(back).toHaveAttribute('aria-disabled', 'true'));
+      await user.click(back);
+
+      expect(apps.setCapacity).toHaveBeenCalledTimes(1);
+    });
+
+    it('changes the number in a dialog that opens on the number in use', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      const user = userEvent.setup();
+
+      const { dialog, field } = await openDialog(user);
+      expect(field).toHaveFocus();
+      expect(field).toHaveValue('2');
+      expect(field).toHaveAttribute('inputmode', 'numeric');
+      expect(field).toHaveAccessibleDescription('From 1 to 256. The machine gives 4.');
+      await user.clear(field);
+      await user.type(field, ' 3 {Enter}');
+
+      await waitFor(() => expect(apps.setCapacity).toHaveBeenCalledWith(ID, 3));
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    });
+
+    it('sends no wrong number, and says why under the field', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      const user = userEvent.setup();
+
+      const { dialog, field } = await openDialog(user);
+      const save = within(dialog).getByRole('button', { name: 'Save' });
+      for (const wrong of ['0', '257', '1.5', 'abc']) {
+        await user.clear(field);
+        await user.type(field, wrong);
+        await user.click(save);
+        expect(field).toHaveAccessibleDescription(/Type a whole number from 1 to 256\./);
+        expect(field).toHaveFocus();
+      }
+      await user.clear(field);
+      await user.click(save);
+
+      expect(field).toHaveAccessibleDescription(/Fill in this field\./);
+      expect(apps.setCapacity).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing for the same number, and says it', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      const user = userEvent.setup();
+
+      const { dialog } = await openDialog(user);
+      await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+      expect(toast.info).toHaveBeenCalledWith('No changes to save.', { id: 'no-changes' });
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      expect(apps.setCapacity).not.toHaveBeenCalled();
+    });
+
+    it('keeps the dialog and the typed number after a refusal', async () => {
+      setUp(setHere(), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+      apps.setCapacity.mockRejectedValue(new ScyllaError('no', { code: 'UNAVAILABLE' }));
+      const user = userEvent.setup();
+
+      const { dialog, field } = await openDialog(user);
+      await user.clear(field);
+      await user.type(field, '8{Enter}');
+
+      await waitFor(() => expect(apps.setCapacity).toHaveBeenCalled());
+      await waitFor(() => expect(field).toBeEnabled());
+      expect(dialog).toBeInTheDocument();
+      expect(field).toHaveValue('8');
+    });
+
+    it('gives no button to a user who may not change it, and says who can', async () => {
+      setUp(setHere(), ALL, DEFAULT_KEYS, true, SETTINGS);
+
+      const card = await capacityCard();
+      expect(card.getByText('Set here. The machine gives 4.')).toBeInTheDocument();
+      expect(card.getByText(/^Only workspace admins can change it here\./)).toBeInTheDocument();
+      expect(card.queryByRole('button')).toBeNull();
+    });
+
+    it('has no number to change before the first connection', async () => {
+      const never = { connected: false, lastSeenAt: '', host: null, runningJobs: 0, capacity: 0 };
+      setUp(runner(never), ADMIN, DEFAULT_KEYS, true, SETTINGS);
+
+      const card = await capacityCard();
+      expect(card.getByText('After the first connection')).toBeInTheDocument();
+      expect(card.queryByText('0')).toBeNull();
+      expect(card.queryByRole('button')).toBeNull();
+    });
+
+    it('shows the number in use on the machine card too', async () => {
+      setUp(setHere({ capacity: 3 }), ALL, DEFAULT_KEYS, true, MACHINE);
+
+      expect((await screen.findByText('Jobs at once')).nextElementSibling).toHaveTextContent('3');
+    });
+  });
+
+  describe('the slots of the card "Now"', () => {
+    const nowCard = async () =>
+      (await screen.findByRole('heading', { name: 'Now' })).closest<HTMLElement>(
+        '[data-slot="card"]',
+      )!;
+    const slotsOf = (card: HTMLElement) => [
+      ...card.querySelectorAll<HTMLElement>('[data-slot="chart-slot"]'),
+    ];
+
+    it('shows each job above a lower limit, and when the next one starts', async () => {
+      setUp(runner({ runningJobs: 4, capacity: 2 }));
+
+      const card = await nowCard();
+      expect(within(card).getByText('Above the limit: 4 jobs for 2 slots')).toBeInTheDocument();
+      expect(
+        within(card).getByText('The runner takes a new job when fewer than 2 run.'),
+      ).toBeInTheDocument();
+      expect(slotsOf(card).map(slot => slot.classList.contains('bg-primary/40'))).toEqual([
+        false,
+        false,
+        true,
+        true,
+      ]);
+    });
+
+    it('keeps the empty slots of an offline runner, and promises no next job', async () => {
+      setUp(runner({ connected: false, runningJobs: 4, capacity: 2 }));
+
+      const card = await nowCard();
+      expect(slotsOf(card).map(slot => slot.dataset.state)).toEqual(['offline', 'offline']);
+      expect(slotsOf(card)[0]).not.toHaveClass('bg-primary/40');
+      expect(within(card).queryByText(/^The runner takes a new job/)).toBeNull();
+    });
   });
 
   it('gives each key the height of a list row, also a revoked one', async () => {

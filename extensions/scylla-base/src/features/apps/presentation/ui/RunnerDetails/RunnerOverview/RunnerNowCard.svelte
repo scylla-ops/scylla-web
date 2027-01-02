@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { ChartSlot, enter, exit, MORPH_BOX_CLASS, morphHeight } from '@scylla/ui';
+  import {
+    ChartSlot,
+    enter,
+    exit,
+    fold,
+    MORPH_BOX_CLASS,
+    morphHeight,
+    unfold,
+  } from '@scylla/ui';
   import { Card, CardContent, CardHeader, CardTitle } from '@scylla/ui/primitives';
   import { t } from '@scylla/ui/i18n';
   import { getRelativeTime } from '@shared/utils/date-utils.ts';
@@ -20,12 +28,14 @@
   /** More slots would not fit on a phone. */
   const MAX_SLOTS = 16;
 
-  const capacity = $derived(runner.host?.capacity ?? 0);
-  const busy = $derived(Math.min(runner.runningJobs, capacity));
-  const slots = $derived(Array.from({ length: Math.min(capacity, MAX_SLOTS) }, (_, i) => i));
+  const capacity = $derived(runner.capacity);
+  /** After a change to a lower number: no running job stops. */
+  const over = $derived(capacity > 0 && runner.runningJobs > capacity);
+  const shown = $derived(over && runner.connected ? runner.runningJobs : capacity);
+  const slots = $derived(Array.from({ length: Math.min(shown, MAX_SLOTS) }, (_, i) => i));
   const running = $derived((jobs ?? []).filter(job => job.status === 'running'));
   const slotState = (slot: number) =>
-    !runner.connected ? 'offline' : slot < busy ? 'busy' : 'free';
+    !runner.connected ? 'offline' : slot < runner.runningJobs ? 'busy' : 'free';
 </script>
 
 <!-- What the runner does now: its slots, the jobs that run, and its last contact. -->
@@ -43,11 +53,25 @@
       <div class="flex flex-wrap items-center gap-3">
         <span class="flex items-center gap-1" aria-hidden="true">
           {#each slots as slot (slot)}
-            <ChartSlot state={slotState(slot)} />
+            <ChartSlot
+              state={slotState(slot)}
+              class={slot >= capacity ? 'bg-primary/40' : undefined}
+            />
           {/each}
         </span>
-        <span class="text-sm">{t(messages.slotsBusy(busy, capacity))}</span>
+        <span class="text-sm">
+          {t(
+            over
+              ? messages.aboveLimit(runner.runningJobs, capacity)
+              : messages.slotsBusy(runner.runningJobs, capacity),
+          )}
+        </span>
       </div>
+      {#if over && runner.connected && !runner.disabledAt}
+        <p class="text-xs text-muted-foreground" in:unfold out:fold>
+          {t(messages.aboveLimitHint(capacity))}
+        </p>
+      {/if}
     {/if}
     <div class={MORPH_BOX_CLASS} {@attach morphHeight}>
       {#if running.length > 0}

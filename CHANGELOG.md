@@ -11,6 +11,21 @@ An entry marked **Breaking** changes what a host repo or an extension imports
 
 ## [Unreleased]
 
+### Added
+
+- An admin of the workspace changes the jobs at once of a runner on its page, in the tab "Settings",
+  with no restart. The card tells if the number comes from the machine, and "Go back to N" gives the
+  number of the machine again. It needs a server of `scylla-ce` 0.9.0. With an older server, the card
+  shows the number of the machine, with no button.
+- `@scylla/ui`: an input item of a `ScyllaForm` takes `inputmode`.
+
+### Changed
+
+- The pages of the runners and the dashboard show the jobs at once that the server applies, and not
+  the number of the machine.
+- After a change to a lower number, the card "Now" of a runner shows each job above the limit and
+  tells when the runner takes its next job.
+
 ## [0.8.7] - 2026-12-26
 
 The release notes of the app present 0.8.7. This web app works with a server of `scylla-ce` 0.8.7

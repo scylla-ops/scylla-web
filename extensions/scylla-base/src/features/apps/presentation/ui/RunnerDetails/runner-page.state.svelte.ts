@@ -136,6 +136,9 @@ export const createRunnerPage = (appId: () => string) => {
     get canSetLabels() {
       return can(Permission.SET_APP_LABELS, target);
     },
+    get canSetCapacity() {
+      return can(Permission.SET_APP_CAPACITY, target);
+    },
     get canSetIcon() {
       return can(Permission.SET_APP_ICON, target);
     },

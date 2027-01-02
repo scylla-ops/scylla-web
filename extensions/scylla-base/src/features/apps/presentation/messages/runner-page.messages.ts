@@ -155,6 +155,10 @@ export const runnerPageMessages = {
   now: msg`Now`,
   lastContact: (when: string) => msg`Last contact ${when}`,
   slotsBusy: (busy: number, total: number) => msg`${busy} of ${total} slots busy`,
+  aboveLimit: (jobs: number, capacity: number) =>
+    msg`${plural(capacity, { one: `Above the limit: ${jobs} jobs for # slot`, other: `Above the limit: ${jobs} jobs for # slots` })}`,
+  aboveLimitHint: (capacity: number) =>
+    msg`${plural(capacity, { one: 'The runner takes a new job when no job runs.', other: 'The runner takes a new job when fewer than # run.' })}`,
   waitingForJob: msg`No job runs now. The runner waits for the next one.`,
   noJobNow: msg`No job runs now.`,
   allJobs: msg`All jobs`,
@@ -183,7 +187,16 @@ export const runnerPageMessages = {
   seeJobs: (count: number) =>
     msg`${plural(count, { one: 'See the job', other: 'See the # jobs' })}`,
   activityShort: (day: string) => msg`The runner joined on ${day}. The chart shows each day since.`,
-  capacityHint: msg`The machine sets it. To change it, start the runner again with this option.`,
+  capacityFromMachine: msg`The machine gives this number.`,
+  capacitySetHere: (machine: number) => msg`Set here. The machine gives ${machine}.`,
+  backToMachine: (machine: number) => msg`Go back to ${machine}`,
+  capacityHint: msg`Change it here with no restart. If the runner restarts with another number, that one is used.`,
+  capacityHintReader: msg`Only workspace admins can change it here. If the runner restarts with another number, that one is used.`,
+  changeCapacityTitle: msg`Change the jobs at once`,
+  changeCapacityHint: msg`The runner uses it with no restart. A lower number stops no running job.`,
+  capacityFieldHint: (max: number, machine: number) =>
+    msg`From 1 to ${max}. The machine gives ${machine}.`,
+  capacityInvalid: (max: number) => msg`Type a whole number from 1 to ${max}.`,
   disableSection: msg`Disable this runner`,
   disableSectionBody: msg`The runner disconnects immediately. Its running jobs stop, and jobs that haven't started go back to the queue. It keeps its keys and access.`,
   enableTitle: msg`Enable this runner`,
