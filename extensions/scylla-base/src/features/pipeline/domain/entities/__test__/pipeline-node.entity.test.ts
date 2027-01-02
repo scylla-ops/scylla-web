@@ -218,6 +218,10 @@ describe('nodeIssue', () => {
     expect(
       nodeIssue({ id: 'a', deps: [], env: [], kind: 'exec', command: 'make', args: [], artifacts }),
     ).toEqual({ kind: 'artifacts', index: 1, issue: 'parent' });
+    const repeated = ['dist', './dist/'];
+    expect(
+      nodeIssue({ id: 'a', deps: [], env: [], kind: 'script', shell: 'sh', script: 'x', artifacts: repeated }),
+    ).toEqual({ kind: 'artifacts', index: 1, issue: 'repeated' });
   });
 
   it('refuses a merge with no need, and the same need two times', () => {

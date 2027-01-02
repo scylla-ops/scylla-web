@@ -50,6 +50,17 @@ describe('NodeArtifactsField', () => {
     );
   });
 
+  it('marks the second of two equal paths, and no blank row', async () => {
+    render(NodeArtifactsField, { artifacts: ['dist', 'dist/'] });
+    await userEvent.click(add());
+    await userEvent.click(add());
+
+    expect(path(1)).toBeValid();
+    expect(path(2)).toHaveAccessibleDescription('This path is already in the list.');
+    expect(path(3)).toBeValid();
+    expect(path(4)).toBeValid();
+  });
+
   it('gives the focus to the bin that takes the place of the removed one, else to "Add a path"', async () => {
     render(NodeArtifactsField, { artifacts: ['a', 'b'] });
 

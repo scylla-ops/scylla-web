@@ -1,4 +1,4 @@
-import { artifactPathIssue, type ArtifactPathIssue } from '../structs/artifact-path.struct.ts';
+import { artifactPathIssues, type ArtifactPathIssue } from '../structs/artifact-path.struct.ts';
 import { nodeIdIssue, type NodeId, type NodeIdIssue } from '../structs/node-id.struct.ts';
 import {
   ERROR_PORT,
@@ -287,8 +287,7 @@ export const needIssue = (node: PipelineNodeEntity): NeedIssue | null => {
 
 const artifactsIssue = (node: PipelineNodeEntity): NodeIssue | null => {
   if (!runsStep(node)) return null;
-  for (const [index, path] of (node.artifacts ?? []).entries()) {
-    const issue = artifactPathIssue(path);
+  for (const [index, issue] of artifactPathIssues(node.artifacts ?? []).entries()) {
     if (issue) return { kind: 'artifacts', index, issue };
   }
   return null;

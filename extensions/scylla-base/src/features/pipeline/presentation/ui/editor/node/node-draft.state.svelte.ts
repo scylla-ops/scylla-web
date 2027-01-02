@@ -9,7 +9,7 @@ import {
   toEnvRow,
   type EnvRow,
 } from '@base/features/pipeline/presentation/mappers/env-row.mapper.ts';
-import { artifactPathIssue } from '@base/features/pipeline/domain/structs/artifact-path.struct.ts';
+import { artifactPathIssues } from '@base/features/pipeline/domain/structs/artifact-path.struct.ts';
 import { nodeIdIssue, toNodeId } from '@base/features/pipeline/domain/structs/node-id.struct.ts';
 import { nodeRunIssue } from '@base/features/pipeline/domain/entities/pipeline-node.entity.ts';
 import { createSwitchDraft, type PortChange } from './switch-draft.state.svelte.ts';
@@ -207,10 +207,8 @@ export const createNodeDraft = ({ node, onChange, onRename }: NodeDraftParams) =
 
     // A path is its position, as an argument is.
     get artifactRows() {
-      return artifactPaths.map(path => ({
-        path,
-        issue: path.trim() ? artifactPathIssue(path) : null,
-      }));
+      const issues = artifactPathIssues(artifactPaths);
+      return artifactPaths.map((path, i) => ({ path, issue: path.trim() ? issues[i] : null }));
     },
     setArtifact(index: number, next: string) {
       artifactPaths = artifactPaths.map((path, i) => (i === index ? next : path));

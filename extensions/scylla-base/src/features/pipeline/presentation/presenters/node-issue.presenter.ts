@@ -39,6 +39,7 @@ export const ARTIFACT_PATH_MESSAGES: Record<ArtifactPathIssue, MessageDescriptor
   absolute: nodeMessages.pathAbsolute,
   parent: nodeMessages.pathParent,
   invalid: nodeMessages.pathInvalid,
+  repeated: nodeMessages.pathRepeated,
 };
 
 const switchIssueText = (issue: SwitchIssue): string => {

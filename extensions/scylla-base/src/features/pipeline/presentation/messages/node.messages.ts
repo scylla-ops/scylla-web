@@ -46,6 +46,7 @@ export const nodeMessages = {
   pathAbsolute: msg`Start from the folder of the job, with no / first.`,
   pathParent: msg`The path cannot leave the folder of the job: remove "..".`,
   pathInvalid: msg`This path is not valid.`,
+  pathRepeated: msg`This path is already in the list.`,
   containerImage: msg`Container image`,
   noContainer: msg`None: the node runs on the runner`,
   retriesRange: msg`Enter a whole number from 0 to 10.`,
